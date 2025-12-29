@@ -24,7 +24,7 @@ jobs:
 
       # 4. Build frontend image
       - name: Build frontend Docker image
-        run: docker build -t testing-frontend:latest ./frontend
+        run: docker build -t testing-frontend:latest ./Frontend
 
       # 5. Optional: List images to verify build
       - name: List Docker images
