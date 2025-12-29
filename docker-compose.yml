@@ -1,0 +1,45 @@
+version: "3"
+
+services:
+  mydb:
+    image: mysql:8.0
+    container_name: mydb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: signupdb
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./db-init:/docker-entrypoint-initdb.d
+      - testing_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: backend
+    restart: always
+    depends_on:
+      mydb:
+        condition: service_healthy
+    environment:
+      DB_HOST: mydb
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: signupdb
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  testing_db_data:
+
